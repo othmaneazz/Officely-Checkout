@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Officely checkout</title>
+<style>
+  :root { --bg:#f5f5f5; --text:#242424; --muted:#616161; --brand:#0f6cbd; --ok:#107c10; font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; color-scheme:light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1b1b1b; --text:#f5f5f5; --muted:#adadad; --brand:#479ef5; --ok:#54b054; } }
+  html,body { height:100%; margin:0; background:var(--bg); color:var(--text); }
+  main { min-height:100%; display:grid; place-items:center; text-align:center; padding:24px; }
+  .mark { width:56px; height:56px; margin-bottom:16px; }
+  h1 { font-size:22px; margin:0 0 6px; } p { color:var(--muted); margin:0; line-height:1.5; max-width:38ch; }
+  .done { display:none; } body.done .wait { display:none; } body.done .done { display:block; }
+  .done h1 { color:var(--ok); }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="10" height="10" rx="2" fill="#D83B01"/><rect x="12.5" y="1.5" width="10" height="10" rx="2" fill="#0F6CBD"/><rect x="1.5" y="12.5" width="10" height="10" rx="2" fill="#107C10"/><rect x="12.5" y="12.5" width="10" height="10" rx="2" fill="#8764B8"/></svg>
+    <div class="wait"><h1>Opening secure checkout…</h1><p id="msg">If nothing appears, go back to Officely and press “Open checkout again”.</p></div>
+    <div class="done"><h1>Payment received</h1><p>You can close this page and return to Officely. It unlocks by itself within a few seconds.</p></div>
+  </div>
+</main>
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+  // 1. Paddle dashboard > Developer tools > Authentication > Client-side token  (public, safe here)
+  var PADDLE_ENV = 'sandbox';            // change to 'live' when you go live
+  var CLIENT_TOKEN = 'REPLACE_WITH_YOUR_PADDLE_CLIENT_SIDE_TOKEN';
+  // 2. Paddle dashboard > Checkout > Checkout settings: set "Default payment link" to THIS page's address, and approve this domain.
+  if (PADDLE_ENV === 'sandbox') Paddle.Environment.set('sandbox');
+  Paddle.Initialize({
+    token: CLIENT_TOKEN,
+    eventCallback: function (e) { if (e && e.name === 'checkout.completed') document.body.classList.add('done'); }
+  });
+  // Paddle.js opens the checkout by itself for the ?_ptxn=txn_... address that the server created for this person.
+</script>
+</body>
+</html>
